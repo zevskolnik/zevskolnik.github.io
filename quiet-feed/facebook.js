@@ -52,7 +52,10 @@
       return;
     }
     // Only the plain home page; a link to a specific post or profile is left alone.
-    if (settings.fbFriendsFeed && isHomePath(url) && !url.searchParams.has("story_fbid")) {
+    // At most once a minute, in case Facebook ignores the Friends link and sends us back.
+    const last = Number(sessionStorage.getItem("qf-redirect") || 0);
+    if (settings.fbFriendsFeed && isHomePath(url) && !url.searchParams.has("story_fbid") && Date.now() - last > 60 * 1000) {
+      sessionStorage.setItem("qf-redirect", String(Date.now()));
       location.replace(FRIENDS_FEED);
     }
   }
