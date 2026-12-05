@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quiet Feed settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main>
+    <h1>Quiet Feed</h1>
+
+    <section>
+      <h2>Reddit</h2>
+      <label class="row"><input type="checkbox" id="redditBlock"> Block Reddit at night</label>
+      <div class="times">
+        <label>From <input type="time" id="redditStart"></label>
+        <label>until <input type="time" id="redditEnd"></label>
+      </div>
+      <p class="note" id="lockNote" hidden>Reddit settings are locked until the block ends. Nice try.</p>
+    </section>
+
+    <section>
+      <h2>Facebook</h2>
+      <label class="row"><input type="checkbox" id="fbFriendsFeed"> Open the Friends-only feed instead of Home</label>
+      <label class="row"><input type="checkbox" id="fbBlockReels"> Block Reels</label>
+      <label class="row"><input type="checkbox" id="fbHideSponsored"> Hide ads and sponsored posts</label>
+      <label class="row"><input type="checkbox" id="fbHideSuggested"> Hide suggested posts, people and pages</label>
+      <label class="row"><input type="checkbox" id="fbHideGroups"> Also hide posts from groups I'm in</label>
+    </section>
+
+    <p class="status" id="status" aria-live="polite"></p>
+  </main>
+  <script src="settings.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

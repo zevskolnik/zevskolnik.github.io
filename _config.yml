@@ -54,6 +54,7 @@ exclude:
   - Gemfile
   - Gemfile.lock
   - tools
+  - quiet-feed
   - vendor
   - .devcontainer
   - .vscode

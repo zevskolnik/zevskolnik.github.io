@@ -1,0 +1,13 @@
+/* Anything Quiet Feed has flagged. */
+[data-qf-hidden] {
+  display: none !important;
+}
+
+/* Reels entry points: nav tab, shortcut links, "Reels" rows. */
+html.qf-no-reels a[href*="/reel/"],
+html.qf-no-reels a[href*="/reels/"],
+html.qf-no-reels a[href$="/reels"],
+html.qf-no-reels a[aria-label="Reels"],
+html.qf-no-reels a[href*="/watch/reels"] {
+  display: none !important;
+}
