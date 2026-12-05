@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         Quiet Feed: Facebook friends only
-// @description  No Reels, no ads, no suggestions. Just friends.
-// @version      1.0.0
+// @name         Quiet Feed: Facebook
+// @description  Closed at night. The rest of the time: no Reels, no ads, no suggestions, just friends.
+// @version      1.1.0
 // @match        *://*.facebook.com/*
 // @run-at       document-start
 // @inject-into  content
@@ -15,7 +15,56 @@
   const HIDE_SPONSORED = true;
   const HIDE_SUGGESTED = true; // "Suggested for you", "People you may know", Follow/Join posts
   const HIDE_GROUPS = false; // also hide posts from groups you're in
+  const NIGHT_BLOCK = true; // close Facebook completely at night
+  const BLOCK_START = "22:00"; // 10 PM
+  const BLOCK_END = "06:00"; // 6 AM (the next morning)
   // -------------------------------------------
+
+  // ---- Night: Facebook is closed, same as Reddit ----
+  const toMin = (t) => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+  function nightNow() {
+    if (!NIGHT_BLOCK) return false;
+    const d = new Date();
+    const n = d.getHours() * 60 + d.getMinutes();
+    const s = toMin(BLOCK_START), e = toMin(BLOCK_END);
+    if (s === e) return false;
+    return s < e ? n >= s && n < e : n >= s || n < e;
+  }
+  function prettyTime(t) {
+    const [h, m] = t.split(":").map(Number);
+    const d = new Date(); d.setHours(h, m, 0, 0);
+    return d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
+  }
+  function paintNight() {
+    if (!document.documentElement) document.appendChild(document.createElement("html"));
+    if (document.getElementById("qf-night")) return;
+    document.documentElement.innerHTML = `
+      <head><meta name="viewport" content="width=device-width, initial-scale=1"><title>Closed for the night</title>
+      <style>
+        html,body{margin:0;height:100%;color:#e8e6f0;font:18px/1.5 -apple-system,system-ui,sans-serif;text-align:center}
+        body{display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#1d2440,#0b0e1a 70%)}
+        main{padding:2rem;max-width:30rem}
+        .moon{width:72px;height:72px;margin:0 auto 1.5rem;border-radius:50%;box-shadow:-18px 10px 0 0 #f3e6b3;transform:translateX(9px)}
+        h1{font-size:1.8rem;margin:0 0 .5rem}p{color:#b9b6c8;margin:.4rem 0}
+      </style></head>
+      <body><main id="qf-night"><div class="moon"></div><h1>Facebook is closed for the night</h1>
+      <p>It opens again at ${prettyTime(BLOCK_END)}. Nothing on here is worth losing sleep over.</p></main></body>`;
+    if (paintNight.watching) return;
+    paintNight.watching = true;
+    new MutationObserver(() => { if (!document.getElementById("qf-night")) paintNight(); })
+      .observe(document, { childList: true, subtree: true });
+  }
+  function closeForNight() {
+    if (!nightNow() || closeForNight.done) return false;
+    closeForNight.done = true;
+    window.stop();
+    paintNight();
+    return true;
+  }
+  if (closeForNight()) return;
+  // A tab left open from the evening closes when the night starts.
+  setInterval(closeForNight, 30 * 1000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) closeForNight(); });
 
   const HIDDEN = "data-qf-hidden";
 
